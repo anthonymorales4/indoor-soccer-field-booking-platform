@@ -10,10 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 export default function AdminBlockedPage() {
   const [blockedTimes, setBlockedTimes] = useState<BlockedTime[]>([]);
   const [loading, setLoading] = useState(true);
+  const t = useTranslations('AdminBlocked');
 
   const fetchBlockedTimes = useCallback(async () => {
     const supabase = createClient();
@@ -24,12 +26,12 @@ export default function AdminBlockedPage() {
       .order('start_time', { ascending: true });
 
     if (error) {
-      toast.error('Failed to load blocked times');
+      toast.error(t('loadError'));
     } else {
       setBlockedTimes((data || []) as BlockedTime[]);
     }
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchBlockedTimes();
@@ -43,9 +45,9 @@ export default function AdminBlockedPage() {
     });
 
     if (!res.ok) {
-      toast.error('Failed to delete blocked time');
+      toast.error(t('deleteError'));
     } else {
-      toast.success('Blocked time removed');
+      toast.success(t('deleteSuccess'));
       fetchBlockedTimes();
     }
   }
@@ -53,10 +55,8 @@ export default function AdminBlockedPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Blocked Times</h1>
-        <p className="text-muted-foreground">
-          Block time slots for maintenance or private events.
-        </p>
+        <h1 className="text-2xl font-bold">{t('heading')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
@@ -64,7 +64,7 @@ export default function AdminBlockedPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Current Blocked Times</CardTitle>
+            <CardTitle className="text-base">{t('currentBlockedTimes')}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading && (
@@ -76,16 +76,16 @@ export default function AdminBlockedPage() {
             )}
 
             {!loading && blockedTimes.length === 0 && (
-              <p className="py-8 text-center text-muted-foreground">No blocked times.</p>
+              <p className="py-8 text-center text-muted-foreground">{t('empty')}</p>
             )}
 
             {!loading && blockedTimes.length > 0 && (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Reason</TableHead>
+                    <TableHead>{t('date')}</TableHead>
+                    <TableHead>{t('time')}</TableHead>
+                    <TableHead>{t('reason')}</TableHead>
                     <TableHead className="w-12"></TableHead>
                   </TableRow>
                 </TableHeader>

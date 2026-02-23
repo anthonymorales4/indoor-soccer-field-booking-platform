@@ -4,39 +4,41 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ClipboardList, CalendarCheck, DollarSign, Clock } from 'lucide-react';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 
 export default async function AdminDashboardPage() {
   const stats = await getAdminStats();
+  const t = await getTranslations('AdminDashboard');
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Overview of your field bookings.</p>
+        <h1 className="text-2xl font-bold">{t('heading')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/admin/requests">
           <StatCard
-            title="Pending Requests"
+            title={t('pendingRequests')}
             value={stats.pendingCount}
             icon={ClipboardList}
           />
         </Link>
         <StatCard
-          title="Upcoming (7 days)"
+          title={t('upcoming')}
           value={stats.upcomingCount}
           icon={CalendarCheck}
         />
         <StatCard
-          title="Revenue This Month"
+          title={t('revenue')}
           value={`$${stats.revenue.toLocaleString()}`}
           icon={DollarSign}
         />
         <StatCard
-          title="Popular Slots"
+          title={t('popularSlots')}
           value={stats.popularSlots[0]?.time || 'N/A'}
-          subtitle={stats.popularSlots[0] ? `${stats.popularSlots[0].count} bookings` : ''}
+          subtitle={stats.popularSlots[0] ? `${stats.popularSlots[0].count} ${t('bookings')}` : ''}
           icon={Clock}
         />
       </div>
@@ -44,17 +46,17 @@ export default async function AdminDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Popular Time Slots</CardTitle>
+            <CardTitle className="text-base">{t('popularTimeSlots')}</CardTitle>
           </CardHeader>
           <CardContent>
             {stats.popularSlots.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No data yet.</p>
+              <p className="text-sm text-muted-foreground">{t('noData')}</p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Time</TableHead>
-                    <TableHead className="text-right">Bookings</TableHead>
+                    <TableHead>{t('time')}</TableHead>
+                    <TableHead className="text-right">{t('bookings')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -72,17 +74,17 @@ export default async function AdminDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Frequent Customers</CardTitle>
+            <CardTitle className="text-base">{t('frequentCustomers')}</CardTitle>
           </CardHeader>
           <CardContent>
             {stats.frequentCustomers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No data yet.</p>
+              <p className="text-sm text-muted-foreground">{t('noData')}</p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Customer</TableHead>
-                    <TableHead className="text-right">Bookings</TableHead>
+                    <TableHead>{t('customer')}</TableHead>
+                    <TableHead className="text-right">{t('bookings')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

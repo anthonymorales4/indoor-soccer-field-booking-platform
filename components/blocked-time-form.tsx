@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TIME_SLOTS } from '@/lib/utils/date';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 interface BlockedTimeFormProps {
   onSuccess: () => void;
@@ -19,6 +20,7 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
   const [endTime, setEndTime] = useState('');
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
+  const t = useTranslations('AdminBlocked');
 
   // Filter end times to be after start time
   const endTimeOptions = TIME_SLOTS.filter(
@@ -28,7 +30,7 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!date || !startTime || !endTime) {
-      toast.error('Please fill in all required fields');
+      toast.error(t('formRequired'));
       return;
     }
 
@@ -48,11 +50,11 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
     const data = await res.json();
 
     if (!res.ok) {
-      toast.error(data.error || 'Failed to create blocked time');
+      toast.error(data.error || t('formError'));
     } else {
       const msg = data.auto_denied_count > 0
-        ? `Blocked time created. ${data.auto_denied_count} pending request(s) auto-denied.`
-        : 'Blocked time created.';
+        ? t('formSuccessWithDenied', { count: data.auto_denied_count })
+        : t('formSuccess');
       toast.success(msg);
       setDate('');
       setStartTime('');
@@ -67,12 +69,12 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Block a Time Slot</CardTitle>
+        <CardTitle className="text-base">{t('formTitle')}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="block-date">Date</Label>
+            <Label htmlFor="block-date">{t('formDate')}</Label>
             <Input
               id="block-date"
               type="date"
@@ -84,10 +86,10 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Start Time</Label>
+              <Label>{t('formStartTime')}</Label>
               <Select value={startTime} onValueChange={(v) => { setStartTime(v); setEndTime(''); }}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Start" />
+                  <SelectValue placeholder={t('formStartPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {TIME_SLOTS.map((slot) => (
@@ -100,10 +102,10 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>End Time</Label>
+              <Label>{t('formEndTime')}</Label>
               <Select value={endTime} onValueChange={setEndTime}>
                 <SelectTrigger>
-                  <SelectValue placeholder="End" />
+                  <SelectValue placeholder={t('formEndPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {endTimeOptions.map((slot) => (
@@ -117,17 +119,17 @@ export function BlockedTimeForm({ onSuccess }: BlockedTimeFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="reason">Reason (optional)</Label>
+            <Label htmlFor="reason">{t('formReason')}</Label>
             <Input
               id="reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g., Maintenance, Private event"
+              placeholder={t('formReasonPlaceholder')}
             />
           </div>
 
           <Button type="submit" disabled={loading} className="w-full">
-            {loading ? 'Creating...' : 'Block Time'}
+            {loading ? t('formCreating') : t('formSubmit')}
           </Button>
         </form>
       </CardContent>

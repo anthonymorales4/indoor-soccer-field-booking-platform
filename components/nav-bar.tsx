@@ -2,10 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { UserRole } from '@/types';
 import { LogOut, Calendar, LayoutDashboard, Shield } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { LanguageToggle } from '@/components/language-toggle';
 
 interface NavBarProps {
   email?: string;
@@ -14,9 +15,12 @@ interface NavBarProps {
 
 export function NavBar({ email, role }: NavBarProps) {
   const router = useRouter();
-  const supabase = createClient();
+  const t = useTranslations('NavBar');
+  const tCommon = useTranslations('Common');
 
   async function handleLogout() {
+    const { createClient } = await import('@/lib/supabase/client');
+    const supabase = createClient();
     await supabase.auth.signOut();
     router.push('/login');
     router.refresh();
@@ -27,7 +31,7 @@ export function NavBar({ email, role }: NavBarProps) {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/dashboard" className="text-lg font-bold">
-            FieldBook
+            {tCommon('appName')}
           </Link>
           <div className="hidden items-center gap-4 sm:flex">
             <Link
@@ -35,14 +39,14 @@ export function NavBar({ email, role }: NavBarProps) {
               className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
               <Calendar className="h-4 w-4" />
-              Book Field
+              {t('bookField')}
             </Link>
             <Link
               href="/dashboard"
               className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
               <LayoutDashboard className="h-4 w-4" />
-              My Bookings
+              {t('myBookings')}
             </Link>
             {role === 'admin' && (
               <Link
@@ -50,20 +54,21 @@ export function NavBar({ email, role }: NavBarProps) {
                 className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
               >
                 <Shield className="h-4 w-4" />
-                Admin
+                {t('admin')}
               </Link>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           {email && (
             <span className="hidden text-sm text-muted-foreground sm:block">
               {email}
             </span>
           )}
+          <LanguageToggle />
           <Button variant="ghost" size="sm" onClick={handleLogout}>
             <LogOut className="mr-1.5 h-4 w-4" />
-            Sign Out
+            {tCommon('signOut')}
           </Button>
         </div>
       </div>

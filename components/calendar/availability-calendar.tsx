@@ -9,6 +9,7 @@ import { BookingModal } from '@/components/booking-modal';
 import { getBookingWindow, toDateString, formatDate, getTimezoneAbbreviation } from '@/lib/utils/date';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 interface SlotData {
   is_booked: boolean;
@@ -23,6 +24,7 @@ export function AvailabilityCalendar() {
   const [slots, setSlots] = useState<Record<string, SlotData>>({});
   const [loading, setLoading] = useState(false);
   const [bookingSlot, setBookingSlot] = useState<{ date: string; startTime: string; endTime: string } | null>(null);
+  const t = useTranslations('Calendar');
 
   // On-demand expiration check (fallback when pg_cron is not available)
   useEffect(() => {
@@ -42,7 +44,7 @@ export function AvailabilityCalendar() {
     });
 
     if (error) {
-      toast.error('Failed to load availability');
+      toast.error(t('loadError'));
       setLoading(false);
       return;
     }
@@ -63,7 +65,7 @@ export function AvailabilityCalendar() {
 
     setSlots(slotMap);
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (selectedDate) {
@@ -85,7 +87,7 @@ export function AvailabilityCalendar() {
     if (selectedDate) {
       fetchSlots(selectedDate);
     }
-    toast.success('Booking request submitted! You\'ll be notified when approved.');
+    toast.success(t('bookingSuccess'));
   }
 
   return (
@@ -93,7 +95,7 @@ export function AvailabilityCalendar() {
       <div className="space-y-4">
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Select a Date</CardTitle>
+            <CardTitle className="text-base">{t('selectDate')}</CardTitle>
           </CardHeader>
           <CardContent>
             <Calendar
@@ -108,26 +110,26 @@ export function AvailabilityCalendar() {
           </CardContent>
         </Card>
         <div className="flex flex-wrap gap-2 px-1">
-          <Badge variant="outline" className="border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">Available</Badge>
-          <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200">Pending</Badge>
-          <Badge variant="outline" className="border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">Booked</Badge>
-          <Badge variant="outline" className="border-zinc-200 bg-zinc-100 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">Blocked</Badge>
+          <Badge variant="outline" className="border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">{t('available')}</Badge>
+          <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200">{t('pending')}</Badge>
+          <Badge variant="outline" className="border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{t('booked')}</Badge>
+          <Badge variant="outline" className="border-zinc-200 bg-zinc-100 text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">{t('blocked')}</Badge>
         </div>
         <p className="px-1 text-xs text-muted-foreground">
-          All times shown in {getTimezoneAbbreviation()}
+          {t('timezoneNotice', { timezone: getTimezoneAbbreviation() })}
         </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            {selectedDate ? formatDate(selectedDate) : 'Select a date to view time slots'}
+            {selectedDate ? formatDate(selectedDate) : t('selectDateTitle')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {!selectedDate && (
             <p className="py-8 text-center text-muted-foreground">
-              Choose a date from the calendar to see available time slots.
+              {t('selectDateDesc')}
             </p>
           )}
           {selectedDate && loading && (

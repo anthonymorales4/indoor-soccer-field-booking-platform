@@ -11,6 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 export default function DashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -18,6 +19,7 @@ export default function DashboardPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const searchParams = useSearchParams();
+  const t = useTranslations('Dashboard');
 
   const fetchBookings = useCallback(async () => {
     const supabase = createClient();
@@ -28,14 +30,14 @@ export default function DashboardPage() {
       .order('start_time', { ascending: true });
 
     if (error) {
-      toast.error('Failed to load bookings');
+      toast.error(t('loadError'));
       setLoading(false);
       return;
     }
 
     setBookings((data || []) as Booking[]);
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchBookings();
@@ -44,11 +46,11 @@ export default function DashboardPage() {
   useEffect(() => {
     const payment = searchParams.get('payment');
     if (payment === 'success') {
-      toast.success('Payment successful! Your booking is confirmed.');
+      toast.success(t('paymentSuccess'));
     } else if (payment === 'cancelled') {
-      toast.info('Payment was cancelled.');
+      toast.info(t('paymentCancelled'));
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   const activeBookings = bookings.filter(
     b => b.status === 'approved' && b.payment_status === 'paid'
@@ -73,7 +75,7 @@ export default function DashboardPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        toast.error(data.error || 'Failed to create checkout');
+        toast.error(data.error || t('checkoutError'));
         setActionLoading(false);
         return;
       }
@@ -82,7 +84,7 @@ export default function DashboardPage() {
         window.location.href = data.url;
       }
     } catch {
-      toast.error('Something went wrong');
+      toast.error(t('loadError'));
       setActionLoading(false);
     }
   }
@@ -104,9 +106,9 @@ export default function DashboardPage() {
 
     if (!res.ok) {
       const data = await res.json();
-      toast.error(data.error || 'Failed to cancel');
+      toast.error(data.error || t('cancelError'));
     } else {
-      toast.success('Booking cancelled');
+      toast.success(t('cancelSuccess'));
       fetchBookings();
     }
 
@@ -159,44 +161,44 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">My Bookings</h1>
-        <p className="text-muted-foreground">View and manage your field bookings.</p>
+        <h1 className="text-2xl font-bold">{t('heading')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       <Tabs defaultValue="active">
         <TabsList>
           <TabsTrigger value="active">
-            Confirmed
+            {t('tabConfirmed')}
             {activeBookings.length > 0 && (
               <Badge variant="secondary" className="ml-1.5">{activeBookings.length}</Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="pending">
-            Pending
+            {t('tabPending')}
             {pendingBookings.length > 0 && (
               <Badge variant="secondary" className="ml-1.5">{pendingBookings.length}</Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="payment">
-            Awaiting Payment
+            {t('tabAwaitingPayment')}
             {awaitingPayment.length > 0 && (
               <Badge variant="secondary" className="ml-1.5">{awaitingPayment.length}</Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="past">Past</TabsTrigger>
+          <TabsTrigger value="past">{t('tabPast')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="active" className="mt-4">
-          {renderBookingList(activeBookings, 'No confirmed bookings yet.')}
+          {renderBookingList(activeBookings, t('emptyConfirmed'))}
         </TabsContent>
         <TabsContent value="pending" className="mt-4">
-          {renderBookingList(pendingBookings, 'No pending requests.')}
+          {renderBookingList(pendingBookings, t('emptyPending'))}
         </TabsContent>
         <TabsContent value="payment" className="mt-4">
-          {renderBookingList(awaitingPayment, 'No bookings awaiting payment.')}
+          {renderBookingList(awaitingPayment, t('emptyAwaitingPayment'))}
         </TabsContent>
         <TabsContent value="past" className="mt-4">
-          {renderBookingList(pastBookings, 'No past bookings.')}
+          {renderBookingList(pastBookings, t('emptyPast'))}
         </TabsContent>
       </Tabs>
 

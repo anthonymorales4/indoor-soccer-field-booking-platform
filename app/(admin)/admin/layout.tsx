@@ -4,6 +4,7 @@ import { NavBar } from '@/components/nav-bar';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { LayoutDashboard, ClipboardList, Calendar, Ban, CreditCard } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
 const linkClass = 'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-white hover:text-foreground dark:hover:bg-zinc-900';
 
@@ -13,6 +14,7 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const { user, profile } = await requireAdmin();
+  const t = await getTranslations('AdminLayout');
 
   const adminClient = createAdminClient();
   const { count } = await adminClient
@@ -30,11 +32,11 @@ export default async function AdminLayout({
             <nav className="flex gap-1 lg:flex-col">
               <Link href="/admin/dashboard" className={linkClass}>
                 <LayoutDashboard className="h-4 w-4" />
-                Dashboard
+                {t('navDashboard')}
               </Link>
               <Link href="/admin/requests" className={linkClass}>
                 <ClipboardList className="h-4 w-4" />
-                Requests
+                {t('navRequests')}
                 {pendingCount > 0 && (
                   <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1 text-xs">
                     {pendingCount}
@@ -43,15 +45,15 @@ export default async function AdminLayout({
               </Link>
               <Link href="/admin/calendar" className={linkClass}>
                 <Calendar className="h-4 w-4" />
-                Calendar
+                {t('navCalendar')}
               </Link>
               <Link href="/admin/blocked" className={linkClass}>
                 <Ban className="h-4 w-4" />
-                Blocked Times
+                {t('navBlockedTimes')}
               </Link>
               <Link href="/admin/payments" className={linkClass}>
                 <CreditCard className="h-4 w-4" />
-                Payments
+                {t('navPayments')}
               </Link>
             </nav>
           </aside>

@@ -3,23 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatDateShort, formatTime } from '@/lib/utils/date';
 import { BOOKING_PRICE } from '@/lib/stripe';
-
-function DeadlineLabel({ deadline }: { deadline: string | null }) {
-  if (!deadline) return <span className="text-muted-foreground text-sm">No deadline</span>;
-
-  const ms = new Date(deadline).getTime() - Date.now();
-  if (ms <= 0) return <Badge variant="destructive">Expired</Badge>;
-
-  const hours = Math.floor(ms / (1000 * 60 * 60));
-  const mins = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
-
-  const urgency = hours < 2 ? 'destructive' : hours < 6 ? 'secondary' : 'outline';
-  const label = hours > 0 ? `${hours}h ${mins}m remaining` : `${mins}m remaining`;
-
-  return <Badge variant={urgency}>{label}</Badge>;
-}
+import { getTranslations } from 'next-intl/server';
 
 export default async function AdminPaymentsPage() {
+  const t = await getTranslations('AdminPayments');
   const adminClient = createAdminClient();
 
   const { data: bookings } = await adminClient
@@ -46,25 +33,42 @@ export default async function AdminPaymentsPage() {
   const activeRows = rows.filter((r) => !r.expired);
   const expiredRows = rows.filter((r) => r.expired);
 
+  function DeadlineLabel({ deadline }: { deadline: string | null }) {
+    if (!deadline) return <span className="text-muted-foreground text-sm">{t('noDeadline')}</span>;
+
+    const ms = new Date(deadline).getTime() - Date.now();
+    if (ms <= 0) return <Badge variant="destructive">{t('expired')}</Badge>;
+
+    const hours = Math.floor(ms / (1000 * 60 * 60));
+    const mins = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+
+    const urgency = hours < 2 ? 'destructive' : hours < 6 ? 'secondary' : 'outline';
+    const label = hours > 0
+      ? t('hoursRemaining', { hours, mins })
+      : t('minsRemaining', { mins });
+
+    return <Badge variant={urgency}>{label}</Badge>;
+  }
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Payments</h1>
+        <h1 className="text-2xl font-bold">{t('heading')}</h1>
         <p className="text-muted-foreground">
-          Approved bookings awaiting payment — ${BOOKING_PRICE} each.
+          {t('subtitle', { price: BOOKING_PRICE })}
         </p>
       </div>
 
       {rows.length === 0 && (
         <div className="rounded-lg border bg-white p-8 text-center dark:bg-zinc-900">
-          <p className="text-muted-foreground">No unpaid approved bookings.</p>
+          <p className="text-muted-foreground">{t('empty')}</p>
         </div>
       )}
 
       {activeRows.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Awaiting Payment ({activeRows.length})
+            {t('awaitingPayment', { count: activeRows.length })}
           </h2>
           {activeRows.map((booking) => (
             <Card key={booking.id}>
@@ -88,11 +92,9 @@ export default async function AdminPaymentsPage() {
       {expiredRows.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Deadline Expired ({expiredRows.length})
+            {t('deadlineExpired', { count: expiredRows.length })}
           </h2>
-          <p className="text-xs text-muted-foreground">
-            These will be automatically cancelled by the scheduled job.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('autoCancel')}</p>
           {expiredRows.map((booking) => (
             <Card key={booking.id} className="opacity-60">
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -105,7 +107,7 @@ export default async function AdminPaymentsPage() {
                   </div>
                   <p className="text-sm text-muted-foreground">{booking.user_email}</p>
                 </div>
-                <Badge variant="destructive">Expired</Badge>
+                <Badge variant="destructive">{t('expired')}</Badge>
               </CardContent>
             </Card>
           ))}

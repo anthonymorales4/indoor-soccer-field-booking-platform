@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useTranslations } from 'next-intl';
 
 interface CancelBookingModalProps {
   open: boolean;
@@ -26,34 +27,37 @@ export function CancelBookingModal({
   isPaid,
   loading = false,
 }: CancelBookingModalProps) {
+  const t = useTranslations('CancelModal');
+  const tCommon = useTranslations('Common');
+
   return (
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel Booking</AlertDialogTitle>
+          <AlertDialogTitle>{t('heading')}</AlertDialogTitle>
           <AlertDialogDescription className="space-y-2">
             {isPaid ? (
               <>
                 <span className="block font-semibold text-red-600 dark:text-red-400">
-                  You have already paid for this booking. Cancelling will NOT issue a refund.
+                  {t('paidWarning')}
                 </span>
                 <span className="block">
-                  Are you sure you want to cancel?
+                  {t('confirm')}
                 </span>
               </>
             ) : (
-              <span>Are you sure you want to cancel this booking?</span>
+              <span>{t('confirmUnpaid')}</span>
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>Go Back</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>{tCommon('goBack')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={loading}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {loading ? 'Cancelling...' : 'Yes, Cancel Booking'}
+            {loading ? t('cancelling') : t('confirmButton')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

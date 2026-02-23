@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslations } from 'next-intl';
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
@@ -17,6 +18,8 @@ export default function SignupPage() {
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const t = useTranslations('Auth');
+  const tCommon = useTranslations('Common');
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -24,13 +27,13 @@ export default function SignupPage() {
     setLoading(true);
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('passwordsMismatch'));
       setLoading(false);
       return;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError(t('passwordTooShort'));
       setLoading(false);
       return;
     }
@@ -58,15 +61,14 @@ export default function SignupPage() {
     return (
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Check Your Email</CardTitle>
+          <CardTitle className="text-2xl">{t('checkEmail')}</CardTitle>
           <CardDescription>
-            We&apos;ve sent a confirmation link to <strong>{email}</strong>.
-            Click the link to activate your account.
+            {t('confirmationSentPart1')} <strong>{email}</strong>. {t('confirmationSentPart2')}
           </CardDescription>
         </CardHeader>
         <CardFooter className="justify-center">
           <Button variant="outline" onClick={() => router.push('/login')}>
-            Back to Login
+            {t('backToLogin')}
           </Button>
         </CardFooter>
       </Card>
@@ -76,8 +78,8 @@ export default function SignupPage() {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Create Account</CardTitle>
-        <CardDescription>Sign up to start booking field time</CardDescription>
+        <CardTitle className="text-2xl">{t('createAccount')}</CardTitle>
+        <CardDescription>{t('signupSubtitle')}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSignup}>
         <CardContent className="space-y-4">
@@ -87,7 +89,7 @@ export default function SignupPage() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t('email')}</Label>
             <Input
               id="email"
               type="email"
@@ -98,22 +100,22 @@ export default function SignupPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t('password')}</Label>
             <Input
               id="password"
               type="password"
-              placeholder="Min 6 characters"
+              placeholder={t('passwordHint')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirm Password</Label>
+            <Label htmlFor="confirm-password">{t('confirmPassword')}</Label>
             <Input
               id="confirm-password"
               type="password"
-              placeholder="Confirm your password"
+              placeholder={t('confirmPasswordPlaceholder')}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
@@ -122,12 +124,12 @@ export default function SignupPage() {
         </CardContent>
         <CardFooter className="flex flex-col gap-3">
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Creating account...' : 'Create Account'}
+            {loading ? t('creatingAccount') : t('createAccount')}
           </Button>
           <p className="text-sm text-muted-foreground">
-            Already have an account?{' '}
+            {t('alreadyHaveAccount')}{' '}
             <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
-              Sign in
+              {tCommon('signIn')}
             </Link>
           </p>
         </CardFooter>
